@@ -1,5 +1,7 @@
 # ELI5 Skill — Evaluation Strategy & Results
 
+> These are the original project's results for its first version of the skill (3 test cases). They do not measure the rewritten skill in this repository; run `python eli5-workspace/run-evals.py` for that.
+
 ## Evaluation Strategy
 
 ### Goal

@@ -7,6 +7,7 @@ Runs each test case across one or more skill configurations, then auto-grades wi
 
 Prerequisites:
   - claude CLI installed (npm install -g @anthropic-ai/claude-code)
+    or codex CLI installed (npm install -g @openai/codex) for --runner codex
   - Skill file(s) accessible on disk
 
 Usage:
@@ -22,14 +23,20 @@ Usage:
   # Single skill only (no comparison)
   python run-evals.py --a skills/eli5/SKILL.md
 
+  # Run the same suite through Codex instead of Claude Code
+  python run-evals.py --runner codex
+
   # Other options
   python run-evals.py --test=1           # Run only test 1
   python run-evals.py --grade-only       # Grade existing outputs without re-running
 """
 
 import argparse
+import importlib.util
 import json
+import shutil
 import subprocess
+import tempfile
 import sys
 import time
 from datetime import datetime, timezone
@@ -37,11 +44,29 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 EVALS_JSON = SCRIPT_DIR / "evals.json"
-DEFAULT_SKILL = Path.home() / ".claude" / "skills" / "eli5" / "SKILL.md"
+DEFAULT_SKILLS = {
+    "claude": Path.home() / ".claude" / "skills" / "eli5" / "SKILL.md",
+    "codex": Path.home() / ".agents" / "skills" / "eli5" / "SKILL.md",
+}
+DEFAULT_SKILL = DEFAULT_SKILLS["claude"]
+READABILITY_SCRIPT = SCRIPT_DIR.parent / "skills" / "eli5" / "scripts" / "readability.py"
+
+# Which CLI answers prompts and grades them: "claude" or "codex". Set from --runner.
+RUNNER = "claude"
+
+
+def load_readability():
+    """Load the skill's readability checker, or None if it is missing."""
+    if not READABILITY_SCRIPT.exists():
+        return None
+    spec = importlib.util.spec_from_file_location("eli5_readability", READABILITY_SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def load_evals():
-    with open(EVALS_JSON) as f:
+    with open(EVALS_JSON, encoding="utf-8") as f:
         return json.load(f)["evals"]
 
 
@@ -57,13 +82,29 @@ def find_iteration(grade_only: bool) -> int:
 
 
 def run_claude(prompt: str) -> str:
+    """Send one prompt to the selected runner CLI and return its final answer."""
+    if RUNNER == "codex":
+        return run_codex(prompt)
     result = subprocess.run(
         ["claude", "-p", prompt, "--output-format", "text"],
-        capture_output=True, text=True,
+        capture_output=True, text=True, encoding="utf-8",
     )
     if result.returncode != 0:
         print(f"  claude CLI error: {result.stderr.strip()}", file=sys.stderr)
-    return result.stdout.strip()
+    return (result.stdout or "").strip()
+
+
+def run_codex(prompt: str) -> str:
+    with tempfile.TemporaryDirectory() as tmp:
+        last = Path(tmp) / "last.md"
+        result = subprocess.run(
+            [shutil.which("codex") or "codex", "exec", "--skip-git-repo-check", "--ephemeral",
+             "--sandbox", "read-only", "-o", str(last), prompt],
+            capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL,
+        )
+        if result.returncode != 0:
+            print(f"  codex CLI error: {(result.stderr or '').strip()[-500:]}", file=sys.stderr)
+        return last.read_text(encoding="utf-8").strip() if last.exists() else ""
 
 
 def run_test(eval_case: dict, outdir: Path, configs: list[dict]):
@@ -78,12 +119,12 @@ def run_test(eval_case: dict, outdir: Path, configs: list[dict]):
         start = time.time()
         if config["skill_path"]:
             response = run_claude(
-                f"Read the skill at {config['skill_path']} first, then follow its instructions. Task: {prompt}"
+                f"Read the skill at {Path(config['skill_path']).as_posix()} first, then follow its instructions. Task: {prompt}"
             )
         else:
             response = run_claude(prompt)
         elapsed = time.time() - start
-        (config_dir / "response.md").write_text(response)
+        (config_dir / "response.md").write_text(response, encoding="utf-8")
         (config_dir.parent / "timing.json").write_text(
             json.dumps({"seconds": round(elapsed, 2)})
         )
@@ -93,7 +134,17 @@ def run_test(eval_case: dict, outdir: Path, configs: list[dict]):
 
 
 def grade_response(response_file: Path, assertions: list[str]) -> str:
-    response_content = response_file.read_text()
+    response_content = response_file.read_text(encoding="utf-8")
+    metrics_note = ""
+    readability = load_readability()
+    if readability is not None and response_content.strip():
+        m = readability.analyse(response_content)
+        metrics_note = (
+            "\nMEASURED (use these numbers for any length or sentence-length assertion):\n"
+            f"words={m.get('words')}, sentences={m.get('sentences')}, "
+            f"avg_words_per_sentence={m.get('avg_words_per_sentence')}, "
+            f"flesch_kincaid_grade={m.get('fk_grade')}\n"
+        )
     assertions_text = "\n".join(
         f"{i + 1}. {a}" for i, a in enumerate(assertions)
     )
@@ -102,7 +153,7 @@ def grade_response(response_file: Path, assertions: list[str]) -> str:
 
 RESPONSE:
 {response_content}
-
+{metrics_note}
 ASSERTIONS:
 {assertions_text}
 
@@ -150,7 +201,7 @@ def grade_all(evals: list[dict], outdir: Path, configs: list[dict], test_filter:
             print(f"  [{config['label']}]")
             grade_output = grade_response(response_file, assertions)
             grading_dir = outdir / name / config["dir_name"]
-            (grading_dir / "grading.txt").write_text(grade_output)
+            (grading_dir / "grading.txt").write_text(grade_output, encoding="utf-8")
 
             grades = parse_grades(grade_output, len(assertions))
             grade_data = []
@@ -161,7 +212,7 @@ def grade_all(evals: list[dict], outdir: Path, configs: list[dict], test_filter:
                 if verdict == "PASS":
                     totals[config["dir_name"]]["pass"] += 1
 
-            (grading_dir / "grading.json").write_text(json.dumps(grade_data, indent=2))
+            (grading_dir / "grading.json").write_text(json.dumps(grade_data, indent=2), encoding="utf-8")
 
         print()
 
@@ -196,7 +247,7 @@ def grade_all(evals: list[dict], outdir: Path, configs: list[dict], test_filter:
         t = totals[config["dir_name"]]
         if t["total"] > 0:
             summary_lines.append(f"{config['label']}: {t['pass']}/{t['total']} passed")
-    (outdir / "summary.txt").write_text("\n".join(summary_lines) + "\n")
+    (outdir / "summary.txt").write_text("\n".join(summary_lines) + "\n", encoding="utf-8")
 
     # Save config metadata
     config_meta = {
@@ -239,7 +290,7 @@ def build_configs(args) -> list[dict]:
         configs.append({
             "label": "with skill",
             "dir_name": "with_skill",
-            "skill_path": DEFAULT_SKILL,
+            "skill_path": DEFAULT_SKILLS.get(RUNNER, DEFAULT_SKILL),
         })
         configs.append({
             "label": "baseline",
@@ -258,7 +309,12 @@ def main():
     parser.add_argument("--a-label", metavar="LABEL", help="Label for version A (default: 'A')")
     parser.add_argument("--b", metavar="PATH", help="Path to skill version B")
     parser.add_argument("--b-label", metavar="LABEL", help="Label for version B (default: 'B')")
+    parser.add_argument("--runner", choices=["claude", "codex"], default="claude",
+                        help="CLI that answers and grades (default: claude)")
     args = parser.parse_args()
+
+    global RUNNER
+    RUNNER = args.runner
 
     if args.b and not args.a:
         parser.error("--b requires --a")
@@ -270,7 +326,7 @@ def main():
 
     test_filter = (args.test - 1) if args.test else None
 
-    print("=== ELI5 Eval Runner ===")
+    print(f"=== ELI5 Eval Runner ({RUNNER}) ===")
     print(f"Output: {outdir}")
     for c in configs:
         src = c["skill_path"] or "(no skill)"
@@ -279,8 +335,10 @@ def main():
 
     # Check prerequisites
     if not args.grade_only:
-        if subprocess.run(["which", "claude"], capture_output=True).returncode != 0:
-            print("Error: 'claude' CLI not found. Install with: npm install -g @anthropic-ai/claude-code")
+        if shutil.which(RUNNER) is None:
+            hint = {"claude": "npm install -g @anthropic-ai/claude-code",
+                    "codex": "npm install -g @openai/codex"}[RUNNER]
+            print(f"Error: '{RUNNER}' CLI not found. Install with: {hint}")
             sys.exit(1)
         for c in configs:
             if c["skill_path"] and not c["skill_path"].exists():

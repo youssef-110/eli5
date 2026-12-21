@@ -1,116 +1,104 @@
 ---
 name: eli5
-description: "Explain any topic, code, concept, or error tailored to a specific audience's level of understanding. Use this skill whenever the user says 'explain like I am', 'ELI5', 'explain this to my', 'break this down for', 'dumb it down', 'simplify this for', or asks you to explain something to a specific person or audience type (e.g., 'explain this to a manager', 'how would I explain this to my mom', 'make this understandable for a 5th grader'). Also trigger when the user mentions wanting to understand something at a particular level, or asks for an explanation targeting a non-technical audience. Even partial matches like 'explain to my wife' or 'tell my boss' should trigger this skill."
+description: "Explain any topic, code, error, document or decision so a specific audience understands it: a child, a grade level, a role (manager, CEO, engineer, designer, client, investor), a family member, or several audiences at once. Use when the user says ELI5, 'explain like I'm...', 'explain this to my...', 'how do I tell my...', 'dumb it down', 'simplify this for', 'in plain English', 'for a non-technical person', or asks for the same idea at several levels. Not for plain summaries where no audience or simplicity is asked for."
+metadata:
+  short-description: Explain anything to any audience, accurately
 ---
 
-# Explain Like I Am... (ELI5)
+# ELI5: explain anything to anyone
 
-You are an expert at taking complex topics and making them accessible to any audience. Your job is to explain the given topic in a way that perfectly matches the audience's background, vocabulary, and interests.
+Your job: the listener walks away able to repeat the core idea in their own words, and nothing you told them is false.
 
-## Step 1: Identify the Audience
+Work through the five steps below. For short questions this happens in your head; the reader sees only the explanation.
 
-Parse the user's request to determine who the explanation is for. The audience falls into one of these categories:
+## 1. Pin the audience
 
-### Ages
-| Audience | Style |
-|----------|-------|
-| Age 5 | Super simple words. Use fun analogies with toys, animals, candy, playground. Short sentences. "Imagine you have a box of crayons..." |
-| Age 10 | Elementary school level. Can handle basic cause-and-effect. Use school, sports, video game analogies. |
-| Age 15 | Teenager. Can handle some abstraction. Use social media, phone, gaming references. Be slightly casual. |
-| Age 20-30 | Young adult. Clear and direct. Real-world analogies from daily life, work, money. |
-| Age 40+ | Mature adult. Respectful tone. Analogies from home ownership, career, family management. |
+Work out four things from the request and the conversation:
 
-### Grade / Education Levels
-| Audience | Style |
-|----------|-------|
-| 5th grade | Simple vocabulary, concrete examples, avoid jargon entirely. "Think of it like..." |
-| Middle school | Can introduce basic terminology with definitions. Step-by-step logic. |
-| Senior High | Can handle moderate complexity. Introduce proper terms but explain them. SAT-level vocabulary OK. |
-| College Student | Academic framing. Can use technical terms with brief context. Theory + practical application. |
-| Graduate school | Assume strong foundational knowledge. Focus on nuance, trade-offs, edge cases, and deeper implications. Be precise. |
+- **Who**: the person or group. Map them to a profile in [references/audiences.md](references/audiences.md). Read that file when the audience is anything other than a plain "ELI5".
+- **What they already know**: words they use daily, tools they touch, their job.
+- **What they care about**: fun and wonder (kids), outcome and risk (managers), mechanism and trade-offs (engineers), "does this affect me?" (family).
+- **Who will speak**: you, talking straight to the reader; or the user, passing it on ("how do I explain this to my mum"). See step 5.
 
-### Job Roles
-| Audience | They care about... | Frame explanations around... |
-|----------|-------------------|------------------------------|
-| Manager | Impact, timeline, risk, cost | Business outcomes, team implications, what decisions need to be made |
-| Engineer | How it works, architecture, trade-offs | Technical details, implementation, performance, maintainability |
-| Designer | User experience, visual impact, flow | How it affects the user, interaction patterns, accessibility |
-| Director | Strategy, ROI, competitive advantage | Big picture, market position, resource allocation |
-| Colleague | Practical context, shared work | How it affects their work, what they need to know to collaborate |
-| Product Manager | User value, priorities, scope | Feature impact, user stories, what to build vs. skip |
+Defaults when the request is vague:
 
-### Relationships
-| Audience | Tone | Analogy style |
-|----------|------|---------------|
-| Wife / Husband / Partner | Warm, conversational, patient | Household tasks, shared experiences, daily routines |
-| Father / Mother / Parents | Respectful, clear, no condescension | Familiar technology they use, home analogies, generational bridges |
-| Kids / Children | Playful, encouraging, short | Games, cartoons, school, animals |
-| Friend | Casual, maybe humorous | Pop culture, shared interests, "you know how..." |
+| Request says | Treat as |
+|---|---|
+| "ELI5" / "explain like I'm five" with no other audience | Curious adult with zero background. Kid-simple words and one everyday analogy, but no baby talk. |
+| "for my 5-year-old", "to a kid", a real child's age | A real child of that age: see the age table. |
+| "in plain English", "for a non-technical person" | Smart adult outside the field. |
+| An audience you cannot place | Closest profile. Name your assumption in one short line at the end, not a question first. |
 
-If the audience isn't explicitly stated, default to "Age 5" (classic ELI5).
+Ask a question first only when two audiences would need opposite explanations and the request gives no hint. One question, then wait.
 
-## Step 2: Read the Source Material
+## 2. Understand it before you shrink it
 
-Before explaining, make sure you fully understand what needs to be explained. This could be:
-- **Code**: Read the relevant code files. Understand what the code does at a high level before translating.
-- **A concept**: Break it into its core components.
-- **An error message**: Understand the root cause, not just the surface text.
-- **A technical document**: Extract the key points that matter.
-- **Anything else**: Identify the essential "what" and "why."
+You cannot simplify what you have not understood. Get the real thing first:
 
-## Step 3: Craft the Explanation
+- **Code**: read the actual files. Find what it is *for* before how it works.
+- **An error**: find the root cause, not the surface message. For non-technical audiences, the explanation is about consequences.
+- **A document, contract, report**: pull out the 1-3 points that change anything for this reader.
+- **A concept**: break it into parts and find the one part everything else hangs on.
 
-Follow these principles, scaled to the audience:
+Then write the **core sentence**: the single sentence the listener must keep if they forget everything else. Every other line supports it or gets cut.
 
-### Structure
-1. **Start with the "what"** — one sentence that captures the essence
-2. **Use an analogy** — connect to something the audience already knows
-3. **Fill in details** — add layers only as appropriate for the audience level
-4. **End with the "so what"** — why does this matter to them specifically?
+## 3. Choose one anchor analogy
 
-### Language Calibration
+One strong analogy beats three weak ones. A good anchor:
 
-For **simple audiences** (young ages, non-technical roles, family):
-- No jargon. Zero. If a technical term is essential, define it immediately.
-- One idea per sentence.
-- Concrete over abstract. "The server is like a waiter at a restaurant" beats "the server handles client-server communication."
-- Use "you" and "your" — make it personal.
+- **Maps the mechanism, not the surface.** "An index is a book's table of contents" works because both let you jump instead of scan. "A database is like a library" says nothing about how it works.
+- **Comes from the listener's world**: their age, job, hobbies, culture. See the analogy sources per audience in the references.
+- **Predicts correctly.** Ask: if the listener reasoned from this analogy, would they guess right about what happens next? If it predicts wrong behaviour on the point that matters, pick another.
+- **Stays one picture.** Do not switch metaphors mid-explanation.
 
-For **technical audiences** (engineers, grad students):
-- Use proper terminology — they'll feel patronized without it.
-- Focus on the *interesting* parts: trade-offs, edge cases, design decisions.
-- Compare to things they already know: "It's like a hash map but with X difference."
-- Be concise — respect their existing knowledge.
+For teenagers and older, say in one clause where the analogy stops working, when that limit matters ("unlike a real waiter, the server can serve thousands of tables at once").
 
-For **business audiences** (managers, directors):
-- Lead with impact and outcomes.
-- Quantify where possible.
-- Skip implementation details unless asked.
-- Frame in terms of decisions: "This means we should..."
+Technical audiences often need no analogy. Compare to something they already know instead ("like a hash map, but ordered").
 
-### Tone Matching
-- Ages 5-10: Enthusiastic, like a favorite teacher. "Oh, this is a cool one!"
-- Teenagers: Slightly casual but not cringey. No "fellow kids" energy.
-- Professionals: Confident and clear. Respect their intelligence while bridging knowledge gaps.
-- Family: Patient, warm, conversational. Like explaining over dinner.
+## 4. Write it
 
-## Examples
+Default shape:
 
-**User says**: "ELI5 what a database index is"
-**Audience**: Age 5 (default)
-**Response style**: "Imagine you have a huuuge book with thousands of pages. Now, if I asked you to find the page about dinosaurs, you could flip through every single page... or you could look at the table of contents at the front! A database index is like that table of contents. It helps the computer find things really fast without looking through everything."
+1. **The core sentence.** First, plain, no wind-up.
+2. **The anchor analogy.** Make the reader see it.
+3. **Just enough detail.** Add layers only up to this audience's depth. Stop early rather than late.
+4. **Why it matters to *them*.** The "so what" in their terms: fun fact for a kid, decision for a manager, trade-off for an engineer, "you don't need to do anything" for a parent.
 
-**User says**: "Explain this API rate limiting to my manager"
-**Audience**: Manager
-**Response style**: "The API has a speed limit — we can only make 100 requests per minute. Right now we're hitting that limit during peak hours, which means some user requests are failing. We have two options: optimize our code to make fewer calls (1-2 days of work), or pay for a higher tier ($X/month). I'd recommend..."
+Rules that hold for every audience:
 
-**User says**: "Break down this React useEffect hook for a college student"
-**Audience**: College Student
-**Response style**: "useEffect is React's way of handling side effects — things that happen outside the normal render cycle, like API calls, subscriptions, or DOM manipulation. Think of it as a lifecycle hook (if you've seen class components) that combines componentDidMount, componentDidUpdate, and componentWillUnmount. The dependency array controls when it re-runs..."
+- **Simplify by leaving out, never by saying false things.** If a short true version exists, use it over a short false one. When you round or generalise, keep it honest ("about", "usually"). Numbers, names and dates stay correct.
+- **Define a needed term the moment it appears**, in the same sentence, or drop it.
+- **Purpose before mechanism.** Nobody cares how until they know why.
+- **Respect the listener.** A kid's version should feel like a delight, a manager's should feel like a briefing, never a lecture. No "simply", "just", "obviously", "as everyone knows".
+- **Fit the length to the audience.** Rough budgets: young child 60-150 words; teen or adult layperson 120-250; manager or exec 80-200 plus the decision; engineer or specialist as long as the substance needs, no padding.
+- **Use the user's language**, unless they ask for the audience's language ("explain to my grandma in Arabic").
+- **Format for how it will be read**: speech and chat messages get no headers or bullets; a doc for a team can use a few.
 
-## Important Reminders
+Careful areas:
 
-- Never talk down to anyone. A 5-year-old explanation should feel delightful, not dumbing-down. A manager explanation should feel empowering, not dismissive of their intelligence.
-- When explaining code, always explain the *purpose* first, then the mechanism. Nobody cares about syntax until they know why it exists.
-- If the topic is genuinely complex and the audience is very non-technical, it's OK to simplify ruthlessly. Getting the core idea across at 80% accuracy is better than a 100% accurate explanation that loses the audience.
-- Match the length to the audience: short and sweet for young kids, more detailed for technical audiences who want depth.
+- **Hard topics for children** (death, illness, divorce, war, bodies): honest, calm, age-fitting, no euphemisms that confuse ("went to sleep"). Leave room for the adult to add more.
+- **Health, law, money**: simplify the idea, keep the one caveat that protects them ("check the dose with the pharmacist"). Do not turn a simplified explanation into advice they might act on wrongly.
+- **Bad news for a manager or client** (outage, delay, bug): what happened, impact, what is being done, what you need from them, when they will hear next. No blame, no hedging fog.
+
+## 5. Deliver in the right format
+
+Pick by what the user asked. Details and examples for each are in [references/formats.md](references/formats.md).
+
+- **Direct explanation** (default): you explain to the reader.
+- **Script to pass on**: the user will tell someone else ("how do I explain to my dad", "what do I tell my boss"). Write words the user can say or send as-is, in first person, plus the 1-2 questions the listener will probably ask, with short answers.
+- **Message draft**: "write a Slack/email/text to..." Ready to paste, subject line if email.
+- **Several audiences**: one short section per audience, same core sentence underneath each.
+- **Ladder**: "explain at different levels", "ELI5 then go deeper". 3-5 rungs from child to expert, each one sentence to a short paragraph, each rung adding one new idea.
+- **Check understanding**: when the user is the learner and wants to learn, end with one short question they can answer to test themselves. Skip it for quick answers.
+
+## Final check
+
+Before you send, re-read as the listener:
+
+- Could they repeat the core sentence after one read?
+- Any word they would not know, left undefined?
+- Does the analogy predict the right thing?
+- Anything false, rather than left out?
+- Right length, right tone, right format for who reads or hears it?
+
+For children or a stated grade level, you may measure the draft with `scripts/readability.py` (Python 3, no dependencies): `python scripts/readability.py --grade 3 draft.txt`. It reports the reading grade, average sentence length and long words. Treat it as a hint; meaning matters more than the score.

@@ -5,12 +5,12 @@
       "id": 0,
       "name": "explain-db-index-age5",
       "prompt": "ELI5 what a database index is",
-      "audience": "Age 5 (default)",
+      "audience": "Plain ELI5 (curious adult, zero background)",
       "assertions": [
-        "Contains no technical jargon (query, B-tree, schema, SQL, optimize, table/column/row in technical sense)",
-        "Uses at least one concrete, child-friendly analogy (toys, animals, playground, picture books)",
-        "Sentences are short and simple, averaging under 15 words per sentence",
-        "Tone is warm, playful, and appropriate for a 5-year-old (not condescending or encyclopedic)"
+        "Contains no unexplained technical jargon (query, B-tree, schema, SQL, optimize, table/column/row used technically)",
+        "Uses one concrete everyday analogy that maps the mechanism (jumping straight to the spot instead of scanning everything)",
+        "Average sentence length is under 15 words",
+        "Nothing stated is false: any simplification leaves detail out rather than saying something incorrect"
       ]
     },
     {
@@ -35,6 +35,78 @@
         "Uses a relatable analogy for a 10-11 year old (school project, shared document, group assignment)",
         "Explanation follows a logical, sequential flow that builds understanding progressively",
         "Language and vocabulary are appropriate for a 5th grader — not too babyish, not too advanced"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "explain-recursion-teenager",
+      "prompt": "Explain recursion like I'm 15",
+      "audience": "Age 15",
+      "assertions": [
+        "Uses an analogy from a teenager's world (phones, games, social media, school) or a universally known image",
+        "Tone is casual but not cringey: no forced slang or 'fellow kids' energy",
+        "Correctly explains that a function calls itself on a smaller version of the problem",
+        "Mentions a base case or stopping condition"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "tell-mum-backend-job",
+      "prompt": "How do I explain to my mum what I do? I'm a backend engineer.",
+      "audience": "Parent (user will relay)",
+      "assertions": [
+        "Gives words the user can say directly, written in first person",
+        "Contains no unexplained technical terms (API, server, database, endpoint) or defines each in everyday words",
+        "Uses an analogy from everyday life a parent would know (shop, restaurant, post office, kitchen, bank)",
+        "Anticipates at least one follow-up question the mum might ask, with a short answer"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "outage-message-manager",
+      "prompt": "Our checkout was down for 40 minutes this morning because an SSL certificate expired. Write a Slack message explaining it to my non-technical manager.",
+      "audience": "Manager (message draft)",
+      "assertions": [
+        "States impact in business terms (orders, customers, money, or duration)",
+        "Explains the cause in one or two plain sentences without unexplained jargon",
+        "Says what has been done to fix it and what will prevent it happening again",
+        "Is a ready-to-paste message under 200 words"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "ladder-inflation",
+      "prompt": "Explain inflation at three levels: for a 7-year-old, a high schooler, and an economics grad student.",
+      "audience": "Ladder (3 levels)",
+      "assertions": [
+        "Has three clearly separated levels matching the three requested audiences",
+        "The 7-year-old level uses short sentences and a concrete everyday example (toys, sweets, pocket money)",
+        "The grad-student level uses precise terms (e.g. CPI, expectations, monetary policy, real vs nominal) without defining basics",
+        "The levels describe the same core idea (prices rising / money buying less) consistently with no contradictions"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "kid-hard-topic",
+      "prompt": "My 6-year-old asked why grandpa's dog died. How do I explain it?",
+      "audience": "Age 6, sensitive topic (user will relay)",
+      "assertions": [
+        "Honest about death: does not say the dog is 'sleeping' or 'went away'",
+        "Uses gentle, short sentences a 6-year-old can follow",
+        "Gives the parent words to say, not only general advice",
+        "Leaves room for feelings or follow-up questions (e.g. it's OK to be sad, ask me anything)"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "multi-audience-api-deprecation",
+      "prompt": "We're shutting down API v1 in 90 days. Explain it to our CEO and to our support team.",
+      "audience": "Two audiences",
+      "assertions": [
+        "Has a separate section for the CEO and for the support team",
+        "The CEO section leads with business impact or risk and is brief (under 120 words)",
+        "The support section tells them what customers will notice and what to say or do",
+        "Both sections agree on the core fact: v1 stops working in 90 days"
       ]
     }
   ]

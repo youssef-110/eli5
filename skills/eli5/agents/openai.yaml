@@ -1,0 +1,4 @@
+interface:
+  display_name: "ELI5"
+  short_description: "Explain anything to any audience, accurately"
+  default_prompt: "Use $eli5 to explain this to my manager."
