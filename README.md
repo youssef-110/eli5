@@ -24,6 +24,16 @@ cd eli5
 .\install.ps1            # or: .\install.ps1 claude / .\install.ps1 codex
 ```
 
+### Keep Codex's context lean (optional)
+
+By default Codex keeps every skill's description in context so it can pick skills on its own. To keep eli5 out of that list and load it only when you ask for it:
+
+```bash
+./install.sh codex --lean        # Windows: .\install.ps1 codex -Lean
+```
+
+This marks the skill explicit-only (`allow_implicit_invocation: false`) and adds one line to `~/.codex/AGENTS.md` telling Codex to read the skill when you say "ELI5", "explain like I'm 5", "make an ELI5 version of that" or ask to explain something to a specific person. `$eli5` still works. Re-running is safe: the line is added once.
+
 Restart Claude Code or Codex afterwards. Manual install is the same thing: copy the `skills/eli5` folder into `~/.claude/skills/` (Claude Code) or `~/.agents/skills/` (Codex).
 
 ## Use

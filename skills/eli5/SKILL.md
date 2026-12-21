@@ -1,6 +1,6 @@
 ---
 name: eli5
-description: "Explain any topic, code, error, document or decision so a specific audience understands it: a child, a grade level, a role (manager, CEO, engineer, designer, client, investor), a family member, or several audiences at once. Use when the user says ELI5, 'explain like I'm...', 'explain this to my...', 'how do I tell my...', 'dumb it down', 'simplify this for', 'in plain English', 'for a non-technical person', or asks for the same idea at several levels. Not for plain summaries where no audience or simplicity is asked for."
+description: "Explain any topic, code, error, document or decision so a specific audience understands it: a child, a grade level, a role (manager, CEO, engineer, client), a family member, or several audiences at once. Use whenever the user says ELI5, 'explain like I'm 5' (or any age), 'make an ELI5 version of this/that', 'simpler version', 'explain this to my...', 'how do I tell my...', 'dumb it down', 'in plain English', 'for a non-technical person', or wants the same idea at several levels. Not for plain summaries where no audience or simplicity is asked for."
 metadata:
   short-description: Explain anything to any audience, accurately
 ---
@@ -24,7 +24,7 @@ Defaults when the request is vague:
 
 | Request says | Treat as |
 |---|---|
-| "ELI5" / "explain like I'm five" with no other audience | Curious adult with zero background. Kid-simple words and one everyday analogy, but no baby talk. |
+| "ELI5", "explain like I'm five", "ELI5 version of that" with no other audience | Curious adult with zero background. Kid-simple words and one everyday analogy, but no baby talk. |
 | "for my 5-year-old", "to a kid", a real child's age | A real child of that age: see the age table. |
 | "in plain English", "for a non-technical person" | Smart adult outside the field. |
 | An audience you cannot place | Closest profile. Name your assumption in one short line at the end, not a question first. |
@@ -36,6 +36,7 @@ Ask a question first only when two audiences would need opposite explanations an
 You cannot simplify what you have not understood. Get the real thing first:
 
 - **Code**: read the actual files. Find what it is *for* before how it works.
+- **"That" / "this" / "it"** (e.g. "make an ELI5 version of that"): the thing just discussed, usually your previous answer or the file in focus. Rewrite that, keeping every fact that matters.
 - **An error**: find the root cause, not the surface message. For non-technical audiences, the explanation is about consequences.
 - **A document, contract, report**: pull out the 1-3 points that change anything for this reader.
 - **A concept**: break it into parts and find the one part everything else hangs on.
